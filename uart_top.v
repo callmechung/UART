@@ -6,15 +6,16 @@ module uart_top (
     // --- Physical Pins ---
     input wire          rx_pin,
     output wire         tx_pin,
+    //output wire         tx_pin_her,
 
     // --- Interface to CPU/MCU ---
     //      -- Transmit --
-    input wire          tx_wr_en,
-    input wire [7:0]    tx_data_in,     // CPU/MCU --> FIFO
+    //input wire          tx_wr_en,
+    //input wire [7:0]    tx_data_in,     // CPU/MCU --> FIFO
     output wire         tx_fifo_full,
 
     //      -- Receive --
-    input wire          rx_rd_en,       // CPU/MCU --> FIFO
+    //input wire          rx_rd_en,       // CPU/MCU --> FIFO
     output wire [7:0]   rx_data_out,    // Rx_FIFO --> CPU/MCU
     output wire         rx_fifo_empty
 
@@ -38,9 +39,11 @@ module uart_top (
   wire [7:0] rx_data_into_FIFO; // Rx_FSM --> Rx_FIFO
 
   // --- Echo ---
-  // wire tx_wr_en = ~rx_fifo_empty && !tx_fifo_full;
-  // wire rx_rd_en = ~rx_fifo_empty && !tx_fifo_full;
-  // wire [7:0] tx_data_in = rx_data_out;
+  wire tx_wr_en = ~rx_fifo_empty && !tx_fifo_full;
+  wire rx_rd_en = ~rx_fifo_empty && !tx_fifo_full;
+  wire [7:0] tx_data_in = rx_data_out;
+
+  //assign tx_pin_her = tx_pin;
 
 
 
