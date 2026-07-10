@@ -24,20 +24,36 @@ void setup()
 
 void loop()
 {
-  // RECEIVER
-  if (Serial_Port.available() >= 3)
+  if (Serial_Port.available() > 0)
   {
-    byte uCodeHigh = Serial_Port.read();
-    byte uCodeLow = Serial_Port.read();
-    cmd = Serial_Port.read();
 
-    Serial.printf("Module nhận được mã IR: %02X %02X %02X\n", uCodeHigh, uCodeLow, cmd);
-    if (cmd == 0x43)
+    delay(20);
+    // RECEIVER
+    if (Serial_Port.available() >= 3)
     {
-      if (digitalRead(LED_PIN) == LOW)
-        digitalWrite(LED_PIN, HIGH);
-      else
-        digitalWrite(LED_PIN, LOW);
+      byte uCodeHigh = Serial_Port.read();
+      byte uCodeLow = Serial_Port.read();
+      cmd = Serial_Port.read();
+
+      Serial.printf("Module nhận được mã IR: %02X %02X %02X\n", uCodeHigh, uCodeLow, cmd);
+      if (cmd == 0x43)
+      {
+        if (digitalRead(LED_PIN) == LOW)
+          digitalWrite(LED_PIN, HIGH);
+        else
+          digitalWrite(LED_PIN, LOW);
+      }
+    }
+    else
+    {
+      Serial.println("Lỗi nhiễu hoặc gói tin bị thiếu! Đang dọn dẹp Buffer...");
+    }
+
+    // Quan trọng nhất: Dọn sạch (xả bỏ) tất cả các byte rác còn dư trong buffer
+    // để chuẩn bị đón gói tin hoàn toàn mới cho lần sau
+    while (Serial_Port.available() > 0)
+    {
+      Serial_Port.read();
     }
   }
 }
